@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Návrh jemnobublinné aerace nádrží</title>
+    <style>
+        /* Design Notes:
+           - Clean, professional layout for water management professionals
+           - Neutral color scheme (blues/greens appropriate for water applications)
+           - Responsive design with clear visual hierarchy
+           - Sufficient white space for readability
+           - Form sections logically grouped
+        */
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            color: #2c3e50;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #0066cc 0%, #004d99 100%);
+            color: white;
+            padding: 32px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2em;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            padding: 32px;
+        }
+
+        @media (max-width: 1024px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-section {
+            margin-bottom: 32px;
+        }
+
+        .form-section h2 {
+            color: #0066cc;
+            font-size: 1.4em;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e8f0fe;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 4px;
+            color: #34495e;
+        }
+
+        label.tooltip {
+            cursor: help;
+            position: relative;
+        }
+
+        input[type="number"],
+        input[type="file"],
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d1d9e6;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: all 0.2s;
+        }
+
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #0066cc;
+            box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .checkbox-group label {
+            margin: 0;
+        }
+
+        button {
+            background: linear-gradient(135deg, #0066cc 0%, #004d99 100%);
+            color: white;
+            padding: 14px 32px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+            margin-top: 16px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 102, 204, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            border-left: 4px solid #c33;
+        }
+
+        .results {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 24px;
+            display: none;
+        }
+
+        .results.visible {
+            display: block;
+        }
+
+        .results h2 {
+            color: #0066cc;
+            font-size: 1.6em;
+            margin-bottom: 20px;
+        }
+
+        .result-section {
+            background: white;
+            padding: 20px;
+            margin-bottom: 16px;
+            border-radius: 6px;
+            border-left: 4px solid #0066cc;
+        }
+
+        .result-section h3 {
+            color: #2c3e50;
+            font-size: 1.2em;
+            margin-bottom: 12px;
+        }
+
+        .result-item {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 16px;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            color: #5a6c7d;
+        }
+
+        .result-value {
+            font-weight: 600;
+            color: #2c3e50;
+            text-align: right;
+        }
+
+        .warnings {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 16px;
+            margin-top: 16px;
+            border-radius: 6px;
+        }
+
+        .warnings h4 {
+            color: #856404;
+            margin-bottom: 8px;
+        }
+
+        .warnings ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .warnings li {
+            padding: 4px 0;
+            color: #856404;
+        }
+
+        .warnings li:before {
+            content: "⚠ ";
+            margin-right: 8px;
+        }
+
+        .notes {
+            background: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+            padding: 16px;
+            margin-top: 16px;
+            border-radius: 6px;
+        }
+
+        .notes h4 {
+            color: #0c5460;
+            margin-bottom: 8px;
+        }
+
+        .notes ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .notes li {
+            padding: 4px 0;
+            color: #0c5460;
+        }
+
+        .notes li:before {
+            content: "ℹ ";
+            margin-right: 8px;
+        }
+
+        #svgContainer {
+            background: white;
+            border-radius: 6px;
+            padding: 16px;
+            margin-top: 16px;
+            border: 1px solid #d1d9e6;
+        }
+
+        svg {
+            width: 100%;
+            height: auto;
+            border: 1px solid #e8f0fe;
+            border-radius: 4px;
+        }
+
+        .svg-controls {
+            margin-bottom: 16px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+
+        .grid-2col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 640px) {
+            .grid-2col {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .test-results {
+            background: #f8f9fa;
+            padding: 16px;
+            margin-top: 16px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 0.9em;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .test-pass {
+            color: #28a745;
+        }
+
+        .test-fail {
+            color: #dc3545;
+        }
+
+        footer {
+            background: #f8f9fa;
+            padding: 16px 32px;
+            text-align: center;
+            color: #6c757d;
+            font-size: 0.9em;
+            border-top: 1px solid #e9ecef;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🫧 Návrh jemnobublinné aerace nádrží</h1>
+            <p>Odborný nástroj pro návrh aeračních systémů pro rybníky a malé nádrže</p>
+        </header>
+
+        <div class="content">
+            <div class="form-panel">
+                <form id="aerationForm">
+                    <div class="form-section">
+                        <h2>Základní parametry nádrže</h2>
+
+                        <div class="form-group">
+                            <label for="surfaceArea">Plocha hladiny (m²)</label>
+                            <input type="number" id="surfaceArea" name="surfaceArea" value="10000" min="100" step="100" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="shapeType">Tvar nádrže</label>
+                            <select id="shapeType" name="shapeType" required>
+                                <option value="CIRCULAR">Kruhový / oválný</option>
+                                <option value="OVAL">Široký oválný</option>
+                                <option value="ELONGATED">Protáhlý</option>
+                                <option value="IRREGULAR">Nepravidelný</option>
+                            </select>
+                        </div>
+
+                        <div class="grid-2col">
+                            <div class="form-group">
+                                <label for="numSections">Počet sekcí</label>
+                                <input type="number" id="numSections" name="numSections" value="1" min="1" max="10" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="maxDepth">Maximální hloubka (m)</label>
+                                <input type="number" id="maxDepth" name="maxDepth" value="3.0" min="0.5" step="0.1" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="avgDepth">Průměrná hloubka (m)</label>
+                            <input type="number" id="avgDepth" name="avgDepth" value="2.0" min="0.5" step="0.1" required>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>Provoz a účel</h2>
+
+                        <div class="form-group">
+                            <label for="purpose">Hlavní účel nádrže</label>
+                            <select id="purpose" name="purpose" required>
+                                <option value="RECREATION">Rekreace a koupání</option>
+                                <option value="FISH_FARMING">Intenzivní chov ryb</option>
+                                <option value="WINTER_ONLY">Pouze zimní provoz (prevence úhynu)</option>
+                                <option value="WATER_QUALITY_IMPROVEMENT">Zlepšení kvality vody</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="trophicState">Trofický stav</label>
+                            <select id="trophicState" name="trophicState" required>
+                                <option value="LOW">Nízký (oligotrofní)</option>
+                                <option value="MODERATE">Střední (mezotrofní)</option>
+                                <option value="HIGH">Vysoký (eutrofní)</option>
+                                <option value="HYPERTROPHIC">Velmi vysoký (hypertrofní)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="fishStockIntensity">Intenzita rybí obsádky</label>
+                            <select id="fishStockIntensity" name="fishStockIntensity" required>
+                                <option value="NONE">Žádná / minimální</option>
+                                <option value="LOW">Nízká (extenzivní)</option>
+                                <option value="MEDIUM">Střední (polointenzivní)</option>
+                                <option value="HIGH">Vysoká (intenzivní)</option>
+                            </select>
+                        </div>
+
+                        <div class="grid-2col">
+                            <div class="form-group">
+                                <label for="climateZone">Klimatická zóna</label>
+                                <select id="climateZone" name="climateZone" required>
+                                    <option value="COOL">Chladná</option>
+                                    <option value="TEMPERATE" selected>Mírná</option>
+                                    <option value="WARM">Teplá</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="operationSeason">Sezona provozu</label>
+                                <select id="operationSeason" name="operationSeason" required>
+                                    <option value="SUMMER_ONLY">Pouze léto</option>
+                                    <option value="YEAR_ROUND">Celoročně</option>
+                                    <option value="WINTER_ONLY">Pouze zima</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="turnoverPerDay">Výměna objemu za den (0 = nepoužito)</label>
+                            <input type="number" id="turnoverPerDay" name="turnoverPerDay" value="0" min="0" step="0.1">
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>Umístění kompresoru</h2>
+
+                        <div class="form-group checkbox-group">
+                            <input type="checkbox" id="powerAtShore" name="powerAtShore" checked>
+                            <label for="powerAtShore">Elektřina dostupná na břehu</label>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="maxCompressorDistance">Maximální vzdálenost kompresoru (m)</label>
+                            <input type="number" id="maxCompressorDistance" name="maxCompressorDistance" value="50" min="5" step="5" required>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>Pokročilé volby</h2>
+
+                        <div class="form-group">
+                            <label for="userDiffuserFlow">Průtok na difuzor (l/min, 0 = automaticky)</label>
+                            <input type="number" id="userDiffuserFlow" name="userDiffuserFlow" value="0" min="0" step="1">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="userDiffuserCoverage">Pokrytí difuzoru (ha, 0 = automaticky)</label>
+                            <input type="number" id="userDiffuserCoverage" name="userDiffuserCoverage" value="0" min="0" step="0.01">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="branchLengthDefault">Výchozí délka větve na difuzor (m)</label>
+                            <input type="number" id="branchLengthDefault" name="branchLengthDefault" value="20" min="5" step="5" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="preferredCompressorType" class="tooltip" title="Systém doporučí optimální typ; toto nastavení slouží jako preference">
+                                Preferovaný typ kompresoru
+                            </label>
+                            <select id="preferredCompressorType" name="preferredCompressorType">
+                                <option value="ANY">Jakýkoli (automaticky)</option>
+                                <option value="DIAPHRAGM">Membránový</option>
+                                <option value="ROCKING_PISTON">Rocking piston</option>
+                                <option value="ROTARY_VANE">Rotační lopatkový</option>
+                                <option value="SCREW">Šroubový</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="budgetLevel">Úroveň rozpočtu</label>
+                            <select id="budgetLevel" name="budgetLevel">
+                                <option value="LOW">Nízká</option>
+                                <option value="MEDIUM" selected>Střední</option>
+                                <option value="HIGH">Vysoká</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2>Vizualizace</h2>
+
+                        <div class="form-group">
+                            <label for="visualizationType">Typ zobrazení</label>
+                            <select id="visualizationType" name="visualizationType">
+                                <option value="TEXT_ONLY">Pouze text</option>
+                                <option value="TEXT_AND_SVG" selected>Text + schéma SVG</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="backgroundImage">Volitelný podkladový obrázek (JPG/PNG)</label>
+                            <input type="file" id="backgroundImage" name="backgroundImage" accept="image/jpeg,image/png">
+                        </div>
+                    </div>
+
+                    <button type="submit">Vypočítat návrh systému</button>
+                </form>
+            </div>
+
+            <div class="results-panel">
+                <div id="errorContainer"></div>
+                <div id="resultsContainer" class="results"></div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Nástroj pro odborné účely. Výsledky mají orientační charakter. © 2026 | Verze 1.0</p>
+            <button type="button" onclick="runTests()" style="margin-top: 8px; width: auto; padding: 8px 16px; font-size: 0.9em;">Spustit testy</button>
+            <div id="testResults"></div>
+        </footer>
+    </div>
+
+    <script>
+        "use strict";
+
+        // ============================================================================
+        // CONSTANTS (all with documented units)
+        // ============================================================================
+
+        const CONSTANTS = {
+            // Diffuser flow limits (liters per minute)
+            Q_MIN_LPM: 20,
+            Q_MAX_LPM: 40,
+            Q_DEFAULT_LPM: 25,
+
+            // Unit conversions
+            LPM_TO_M3H: 0.06,          // liters/min to cubic meters/hour
+            LPM_TO_CFM: 1 / 28.3,      // liters/min to cubic feet/minute
+            PSI_TO_BAR: 0.06895,        // pounds/sq.inch to bar
+            M2_TO_HA: 1 / 10000,       // square meters to hectares
+
+            // Pressure components (bar)
+            P_DIFFUSER_BAR: 0.03,      // typical diffuser back-pressure
+            P_RESERVE_BAR: 0.10,       // safety reserve pressure
+
+            // Main line diameter thresholds (millimeters)
+            MAIN_LINE_SMALL_MM: 10,    // 3/8" for short distances
+            MAIN_LINE_MEDIUM_MM: 13,   // 1/2" for medium distances
+            MAIN_LINE_LARGE_MM: 19,    // 3/4" for long distances
+
+            DISTANCE_THRESHOLD_SHORT_M: 15,
+            DISTANCE_THRESHOLD_MEDIUM_M: 30,
+
+            // Branch line thresholds
+            BRANCH_THRESHOLD_M: 30,
+            BRANCH_SMALL_MM: 13,
+            BRANCH_LARGE_MM: 19,
+
+            // Friction loss base values (at 2 CFM, 30m)
+            FRICTION_BASE_Q_CFM: 2.0,
+            FRICTION_BASE_LENGTH_M: 30.0,
+            FRICTION_10MM_PSI: 0.45,
+            FRICTION_13MM_PSI: 0.14,
+            FRICTION_19MM_PSI: 0.05,
+
+            // Power estimation (kW per m³/h)
+            POWER_FACTOR_KW_PER_M3H: 0.06,
+
+            // Specific power ranges for classification (kW/ha)
+            POWER_NORMAL_MIN: 0.2,
+            POWER_NORMAL_MAX: 1.0,
+            POWER_INTENSIVE_MAX: 3.0,
+
+            // Safety and shape factors
+            SAFETY_FACTOR: 1.15,
+            SHAPE_FACTOR_CIRCULAR: 1.0,
+            SHAPE_FACTOR_ELONGATED: 1.2,
+            SHAPE_FACTOR_IRREGULAR: 1.3,
+
+            // Depth thresholds for coverage calculation (meters)
+            DEPTH_MIN_M: 1.0,
+            DEPTH_LOW_M: 2.0,
+            DEPTH_HIGH_M: 5.0,
+
+            // Coverage values (hectares)
+            COVERAGE_VERY_SHALLOW_HA: 0.03,
+            COVERAGE_SHALLOW_HA: 0.05,
+            COVERAGE_MEDIUM_HA: 0.10,
+            COVERAGE_DEEP_HA: 0.40,
+
+            // Winter diffuser depth (meters)
+            WINTER_DIFFUSER_DEPTH_M: 0.4,
+
+            // Startup schedule
+            STARTUP_INITIAL_HOURS: 0.5,
+            STARTUP_MAX_DAYS: 10
+        };
+
+        // ============================================================================
+        // CORE CALCULATION FUNCTIONS
+        // ============================================================================
+
+        /**
+         * Calculate diffuser coverage based on installation depth
+         * @param {number} H_design_m - Design depth in meters
+         * @param {string[]} warnings - Array to collect warnings
+         * @returns {number} Coverage in hectares per diffuser
+         */
+        function getDiffuserCoverage_ha(H_design_m, warnings) {
+            if (H_design_m < CONSTANTS.DEPTH_MIN_M) {
+                warnings.push("Hloubka menší než 1 m – jemnobublinná aerace může být málo efektivní, zvažte povrchové aerátory nebo fontánu.");
+                return CONSTANTS.COVERAGE_VERY_SHALLOW_HA;
+            }
+
+            if (H_design_m >= CONSTANTS.DEPTH_MIN_M && H_design_m <= CONSTANTS.DEPTH_LOW_M) {
+                // Linear interpolation 1.0-2.0 m: 0.05 -> 0.10 ha
+                const factor = (H_design_m - CONSTANTS.DEPTH_MIN_M) / (CONSTANTS.DEPTH_LOW_M - CONSTANTS.DEPTH_MIN_M);
+                return CONSTANTS.COVERAGE_SHALLOW_HA + factor * (CONSTANTS.COVERAGE_MEDIUM_HA - CONSTANTS.COVERAGE_SHALLOW_HA);
+            }
+
+            if (H_design_m > CONSTANTS.DEPTH_LOW_M && H_design_m <= CONSTANTS.DEPTH_HIGH_M) {
+                // Linear interpolation 2.0-5.0 m: 0.10 -> 0.40 ha
+                const factor = (H_design_m - CONSTANTS.DEPTH_LOW_M) / (CONSTANTS.DEPTH_HIGH_M - CONSTANTS.DEPTH_LOW_M);
+                return CONSTANTS.COVERAGE_MEDIUM_HA + factor * (CONSTANTS.COVERAGE_DEEP_HA - CONSTANTS.COVERAGE_MEDIUM_HA);
+            }
+
+            // > 5.0 m
+            return CONSTANTS.COVERAGE_DEEP_HA;
+        }
+
+        /**
+         * Get shape factor based on pond shape type
+         * @param {string} shapeType - Shape type enum
+         * @returns {number} Shape factor multiplier
+         */
+        function getShapeFactor(shapeType) {
+            switch (shapeType) {
+                case "CIRCULAR":
+                case "OVAL":
+                    return CONSTANTS.SHAPE_FACTOR_CIRCULAR;
+                case "ELONGATED":
+                    return CONSTANTS.SHAPE_FACTOR_ELONGATED;
+                case "IRREGULAR":
+                    return CONSTANTS.SHAPE_FACTOR_IRREGULAR;
+                default:
+                    return CONSTANTS.SHAPE_FACTOR_CIRCULAR;
+            }
+        }
+
+        /**
+         * Choose diffuser flow rate with validation
+         * @param {number} userSpecified - User specified flow (0 = auto)
+         * @param {string[]} warnings - Array to collect warnings
+         * @returns {number} Flow rate in liters per minute
+         */
+        function chooseDiffuserFlow_lpm(userSpecified, warnings) {
+            if (userSpecified > 0) {
+                if (userSpecified < CONSTANTS.Q_MIN_LPM || userSpecified > CONSTANTS.Q_MAX_LPM) {
+                    warnings.push(`Zadaný průtok ${userSpecified} l/min je mimo doporučený rozsah ${CONSTANTS.Q_MIN_LPM}-${CONSTANTS.Q_MAX_LPM} l/min. Použit výchozí průtok.`);
+                    return CONSTANTS.Q_DEFAULT_LPM;
+                }
+                return userSpecified;
+            }
+            return CONSTANTS.Q_DEFAULT_LPM;
+        }
+
+        /**
+         * Choose main line diameter based on total flow and distance
+         * @param {number} Q_total_lpm - Total flow in liters per minute
+         * @param {number} maxDistance_m - Maximum distance in meters
+         * @param {string[]} warnings - Array to collect warnings
+         * @returns {number} Diameter in millimeters
+         */
+        function chooseMainLineDiameter_mm(Q_total_lpm, maxDistance_m, warnings) {
+            if (maxDistance_m > 300) {
+                warnings.push("Vzdálenost kompresoru přes 300 m – zvažte umístění blíže nebo výkonnější hadice/potrubí.");
+            }
+
+            if (maxDistance_m <= CONSTANTS.DISTANCE_THRESHOLD_SHORT_M) {
+                return CONSTANTS.MAIN_LINE_SMALL_MM;
+            } else if (maxDistance_m <= CONSTANTS.DISTANCE_THRESHOLD_MEDIUM_M) {
+                return CONSTANTS.MAIN_LINE_MEDIUM_MM;
+            } else {
+                return CONSTANTS.MAIN_LINE_LARGE_MM;
+            }
+        }
+
+        /**
+         * Estimate main line friction loss
+         * @param {number} Q_total_lpm - Total flow in liters per minute
+         * @param {number} length_m - Line length in meters
+         * @param {number} diameter_mm - Line diameter in millimeters
+         * @returns {number} Pressure loss in bar
+         */
+        function estimateMainLineLoss_bar(Q_total_lpm, length_m, diameter_mm) {
+            const Q_cfm = Q_total_lpm * CONSTANTS.LPM_TO_CFM;
+            const flowFactor = Q_cfm / CONSTANTS.FRICTION_BASE_Q_CFM;
+            const lengthFactor = length_m / CONSTANTS.FRICTION_BASE_LENGTH_M;
+
+            let baseLoss_psi;
+            if (diameter_mm === CONSTANTS.MAIN_LINE_SMALL_MM) {
+                baseLoss_psi = CONSTANTS.FRICTION_10MM_PSI;
+            } else if (diameter_mm === CONSTANTS.MAIN_LINE_MEDIUM_MM) {
+                baseLoss_psi = CONSTANTS.FRICTION_13MM_PSI;
+            } else {
+                baseLoss_psi = CONSTANTS.FRICTION_19MM_PSI;
+            }
+
+            const deltaP_psi = baseLoss_psi * flowFactor * lengthFactor;
+            return deltaP_psi * CONSTANTS.PSI_TO_BAR;
+        }
+
+        /**
+         * Calculate branch line parameters
+         * @param {number} numDiffusers - Number of diffusers
+         * @param {number} airflowPerDiffuser_lpm - Airflow per diffuser in lpm
+         * @param {number} branchLengthDefault_m - Default branch length in meters
+         * @returns {Array} Array of branch line objects
+         */
+        function calculateBranchLines(numDiffusers, airflowPerDiffuser_lpm, branchLengthDefault_m) {
+            const branches = [];
+
+            for (let i = 0; i < numDiffusers; i++) {
+                const length_m = branchLengthDefault_m;
+                const diameter_mm = length_m <= CONSTANTS.BRANCH_THRESHOLD_M
+                    ? CONSTANTS.BRANCH_SMALL_MM
+                    : CONSTANTS.BRANCH_LARGE_MM;
+
+                const estimatedLoss_bar = estimateMainLineLoss_bar(
+                    airflowPerDiffuser_lpm,
+                    length_m,
+                    diameter_mm
+                );
+
+                branches.push({
+                    length_m,
+                    diameter_mm,
+                    estimatedLoss_bar
+                });
+            }
+
+            return branches;
+        }
+
+        /**
+         * Calculate total required pressure with breakdown
+         * @param {number} H_install_m - Installation depth in meters
+         * @param {number} P_main_bar - Main line loss in bar
+         * @param {number} P_branches_max_bar - Maximum branch loss in bar
+         * @returns {object} Pressure breakdown object
+         */
+        function calculatePressure(H_install_m, P_main_bar, P_branches_max_bar) {
+            const P_depth_bar = H_install_m / 10.0;
+            const P_diffuser_bar = CONSTANTS.P_DIFFUSER_BAR;
+            const P_reserve_bar = CONSTANTS.P_RESERVE_BAR;
+
+            const P_total_bar = P_depth_bar + P_main_bar + P_branches_max_bar + P_diffuser_bar + P_reserve_bar;
+
+            return {
+                depth_bar: P_depth_bar,
+                mainLine_bar: P_main_bar,
+                branches_bar: P_branches_max_bar,
+                diffuser_bar: P_diffuser_bar,
+                reserve_bar: P_reserve_bar,
+                total_bar: P_total_bar
+            };
+        }
+
+        /**
+         * Suggest compressor type based on depth and flow
+         * @param {number} H_max_m - Maximum depth in meters
+         * @param {number} Q_total_lpm - Total flow in liters per minute
+         * @returns {string} Compressor type recommendation
+         */
+        function suggestCompressorType(H_max_m, Q_total_lpm) {
+            if (H_max_m < 2.0 && Q_total_lpm <= 100) {
+                return "MEMBRÁNOVÉ nebo LINEÁRNÍ PÍSTOVÉ dmychadlo";
+            } else if (H_max_m <= 5.0 && Q_total_lpm <= 300) {
+                return "ROTAČNÍ DMYCHADLO nebo ROCKING PISTON";
+            } else {
+                return "VYSOKOTLAKÝ ROCKING PISTON nebo ŠROUBOVÝ KOMPRESOR";
+            }
+        }
+
+        /**
+         * Build startup schedule for gradual system activation
+         * @param {number} targetDailyHours - Target hours per day
+         * @returns {Array} Array of {day, hoursPerDay} objects
+         */
+        function buildStartupSchedule(targetDailyHours) {
+            const schedule = [];
+            let currentHours = CONSTANTS.STARTUP_INITIAL_HOURS;
+            let day = 1;
+
+            while (day <= CONSTANTS.STARTUP_MAX_DAYS && currentHours < targetDailyHours) {
+                schedule.push({ day, hoursPerDay: currentHours });
+                currentHours = Math.min(currentHours * 2, targetDailyHours);
+                day++;
+            }
+
+            // Ensure final day reaches target
+            schedule.push({ day, hoursPerDay: targetDailyHours });
+
+            return schedule;
+        }
+
+        /**
+         * Generate layout description based on shape and sections
+         * @param {object} input - Input parameters
+         * @param {number} numDiffusers - Number of diffusers
+         * @returns {string} Layout description
+         */
+        function generateLayoutDescription(input, numDiffusers) {
+            const shapeNames = {
+                "CIRCULAR": "kruhové/oválné",
+                "OVAL": "široké oválné",
+                "ELONGATED": "protáhlé",
+                "IRREGULAR": "nepravidelné"
+            };
+
+            const shapeName = shapeNames[input.shapeType] || "nádrže";
+            let description = `Pro ${shapeName} nádrž s plochou ${(input.surfaceArea_m2 * CONSTANTS.M2_TO_HA).toFixed(2)} ha `;
+            description += `doporučujeme ${numDiffusers} difuzorů. `;
+
+            if (input.numSections > 1) {
+                const perSection = Math.floor(numDiffusers / input.numSections);
+                const remainder = numDiffusers % input.numSections;
+                description += `Při ${input.numSections} sekcích umístěte ${perSection} difuzorů na sekci`;
+                if (remainder > 0) {
+                    description += ` (${remainder} difuzor(ů) navíc v nejhlubších sekcích)`;
+                }
+                description += ". ";
+            }
+
+            description += `Difuzory rozmístěte rovnoměrně s mírným zvýhodněním nejhlubších zón (hloubka ${input.H_max_m} m). `;
+            description += "Kmenové vedení vede od břehu ke středové ose nádrže, od něj odbočují větve k jednotlivým difuzorům.";
+
+            return description;
+        }
+
+        /**
+         * Main calculation function - orchestrates all sub-calculations
+         * @param {object} input - PondInput object from form
+         * @returns {object} DesignOutput object
+         */
+        function calculateAerationSystem(input) {
+            const warnings = [];
+            const notes = [];
+
+            // Validate input
+            if (input.surfaceArea_m2 < 100) {
+                warnings.push("Velmi malá plocha nádrže – jemnobublinná aerace nemusí být vhodná.");
+            }
+
+            if (input.H_avg_m > input.H_max_m) {
+                warnings.push("Průměrná hloubka je větší než maximální – zkontrolujte zadané hodnoty.");
+                input.H_avg_m = input.H_max_m;
+            }
+
+            if (!input.powerAtShore) {
+                warnings.push("Elektřina není dostupná na břehu – zvažte off-grid řešení (solární panel + baterie) nebo přemístění kompresoru.");
+            }
+
+            if (input.turnoverPerDay > 0) {
+                notes.push(`Zadaná výměna objemu ${input.turnoverPerDay}× za den je informační parametr; systém v současné verzi nesíží podle výměny, ale podle pokrytí plochy.`);
+            }
+
+            // Calculate area in hectares
+            const A_lake_ha = input.surfaceArea_m2 * CONSTANTS.M2_TO_HA;
+
+            // Determine design depth
+            const H_design_m = Math.min(input.H_avg_m, input.H_max_m);
+
+            // Calculate diffuser coverage
+            const A_diff_ha = input.userSpecifiedDiffuserCoverage_ha > 0
+                ? input.userSpecifiedDiffuserCoverage_ha
+                : getDiffuserCoverage_ha(H_design_m, warnings);
+
+            // Calculate number of diffusers
+            const shapeFactor = getShapeFactor(input.shapeType);
+            const N_base = Math.ceil((A_lake_ha * shapeFactor) / A_diff_ha);
+            const N_with_margin = Math.ceil(N_base * CONSTANTS.SAFETY_FACTOR);
+            const numDiffusers = Math.max(N_with_margin, input.numSections);
+
+            const actualCoverage_ha = A_lake_ha / numDiffusers;
+
+            // Calculate airflow
+            const airflowPerDiffuser_lpm = chooseDiffuserFlow_lpm(input.userSpecifiedDiffuserFlow_lpm, warnings);
+            const Q_total_lpm = numDiffusers * airflowPerDiffuser_lpm;
+            const Q_total_m3h = Q_total_lpm * CONSTANTS.LPM_TO_M3H;
+
+            // Choose main line parameters
+            const mainLineLength_m = input.maxCompressorDistance_m;
+            const mainLineDiameter_mm = chooseMainLineDiameter_mm(Q_total_lpm, mainLineLength_m, warnings);
+
+            // Calculate main line loss
+            const P_main_bar = estimateMainLineLoss_bar(Q_total_lpm, mainLineLength_m, mainLineDiameter_mm);
+
+            // Calculate branch lines
+            const branchLines = calculateBranchLines(numDiffusers, airflowPerDiffuser_lpm, input.branchLengthDefault_m);
+            const P_branches_max_bar = Math.max(...branchLines.map(b => b.estimatedLoss_bar));
+
+            // Calculate total pressure
+            const H_install_m = input.H_max_m; // Summer installation at max depth
+            const pressureBreakdown = calculatePressure(H_install_m, P_main_bar, P_branches_max_bar);
+
+            // Suggest compressor type
+            const recommendedCompressorType = suggestCompressorType(input.H_max_m, Q_total_lpm);
+
+            // Check user preference
+            if (input.preferredCompressorType !== "ANY") {
+                notes.push(`Uživatel preferuje typ kompresoru: ${input.preferredCompressorType}. Doporučený typ: ${recommendedCompressorType}. Ověřte kompatibilitu s požadavky.`);
+            }
+
+            // Calculate power
+            const installedPower_kW = Q_total_m3h * CONSTANTS.POWER_FACTOR_KW_PER_M3H;
+            const specificPower_kW_per_ha = installedPower_kW / A_lake_ha;
+
+            // Classify power level
+            if (specificPower_kW_per_ha < CONSTANTS.POWER_NORMAL_MIN) {
+                notes.push("Velmi nízký měrný příkon – systém může být poddimenzován pro intenzivní provoz.");
+            } else if (specificPower_kW_per_ha <= CONSTANTS.POWER_NORMAL_MAX) {
+                notes.push("Měrný příkon v běžném rozsahu pro aeraci kvality vody a rekreaci.");
+            } else if (specificPower_kW_per_ha <= CONSTANTS.POWER_INTENSIVE_MAX) {
+                notes.push("Zvýšený měrný příkon – vhodné pro intenzivní chov ryb nebo eutrofní nádrže.");
+            } else {
+                warnings.push("Vysoký měrný příkon (> 3 kW/ha) – systém může být předimenzován, zkontrolujte výpočet.");
+            }
+
+            // Summer operation mode
+            let summerMode = "Nepřetržitý provoz 24 h denně (doporučeno pro kvalitu vody)";
+            let summerHours = 24;
+            let alternativeNightHours = null;
+
+            if (H_design_m < 3.0 && input.trophicState !== "HYPERTROPHIC") {
+                alternativeNightHours = 12;
+                notes.push("U mělčí nádrže s nižším trofickým stavem můžete zkusit energeticky úspornější noční režim 10-12 h (20:00-08:00).");
+            }
+
+            // Winter operation
+            const includesWinter = input.operationSeason === "YEAR_ROUND" || input.operationSeason === "WINTER_ONLY";
+            const winterOperation = {
+                useWinterDiffuser: includesWinter,
+                depth_m: includesWinter ? CONSTANTS.WINTER_DIFFUSER_DEPTH_M : undefined,
+                hoursPerDay: includesWinter ? 3 : undefined
+            };
+
+            if (includesWinter) {
+                notes.push(`Pro zimní provoz použijte zvláštní difuzor v hloubce ${CONSTANTS.WINTER_DIFFUSER_DEPTH_M} m, provoz 2-4 h denně kolem poledne (prevence úhynu ryb).`);
+            }
+
+            // Startup schedule
+            const startupSchedule = buildStartupSchedule(summerHours);
+            notes.push("Systém rozjíždějte postupně podle uvedeného harmonogramu, aby nedošlo k nadměrnému uvolnění nutrientů ze dna.");
+
+            // Layout description
+            const layoutDescription = generateLayoutDescription(input, numDiffusers);
+
+            // Budget notes
+            if (input.budgetLevel === "LOW") {
+                notes.push("Nízký rozpočet – zvažte membránové dmychadlo nebo rotační dmychadlo se zvýšenou hlučností.");
+            } else if (input.budgetLevel === "HIGH") {
+                notes.push("Vyšší rozpočet umožňuje investici do tichého šroubového kompresoru s lepší účinností a redundanci (2 menší jednotky).");
+            }
+
+            // Redundancy note
+            notes.push("U kritických aplikací (intenzivní chov) zvažte instalaci 2 kompresorů (každý 60-75% kapacity) pro redundanci.");
+
+            return {
+                numDiffusers,
+                diffuserCoverage_ha_per_diffuser: actualCoverage_ha,
+                layoutDescription,
+                diffuserPositions: null, // Will be calculated in SVG rendering
+                airflowPerDiffuser_lpm,
+                totalAirflow_lpm: Q_total_lpm,
+                totalAirflow_m3h: Q_total_m3h,
+                requiredPressure_bar: pressureBreakdown.total_bar,
+                pressureBreakdown,
+                recommendedCompressorType,
+                numCompressors: 1,
+                installedPower_kW,
+                specificPower_kW_per_ha,
+                mainLineDiameter_mm,
+                mainLineLength_m,
+                branchLines,
+                summerOperation: {
+                    mode: summerMode,
+                    hoursPerDay: summerHours,
+                    alternativeNightHours
+                },
+                winterOperation,
+                startupSchedule,
+                warnings,
+                notes
+            };
+        }
+
+        // ============================================================================
+        // UI RENDERING FUNCTIONS
+        // ============================================================================
+
+        /**
+         * Display error message in UI
+         * @param {string} message - Error message to display
+         */
+        function showError(message) {
+            const errorContainer = document.getElementById('errorContainer');
+            errorContainer.innerHTML = `<div class="error">${message}</div>`;
+        }
+
+        /**
+         * Clear error message
+         */
+        function clearError() {
+            const errorContainer = document.getElementById('errorContainer');
+            errorContainer.innerHTML = '';
+        }
+
+        /**
+         * Format number with specified decimal places
+         * @param {number} value - Number to format
+         * @param {number} decimals - Number of decimal places
+         * @returns {string} Formatted number
+         */
+        function formatNumber(value, decimals = 2) {
+            return value.toFixed(decimals);
+        }
+
+        /**
+         * Render calculation results to UI
+         * @param {object} output - DesignOutput object
+         * @param {object} input - PondInput object
+         */
+        function renderResults(output, input) {
+            const container = document.getElementById('resultsContainer');
+
+            let html = '<h2>Výsledky návrhu systému</h2>';
+
+            // Basic configuration
+            html += '<div class="result-section">';
+            html += '<h3>📊 Základní konfigurace</h3>';
+            html += `<div class="result-item">
+                <span class="result-label">Počet difuzorů</span>
+                <span class="result-value">${output.numDiffusers} ks</span>
+            </div>`;
+            html += `<div class="result-item">
+                <span class="result-label">Pokrytí na difuzor</span>
+                <span class="result-value">${formatNumber(output.diffuserCoverage_ha_per_diffuser, 3)} ha</span>
+            </div>`;
+            html += `<div class="result-item">
+                <span class="result-label">Průtok na difuzor</span>
+                <span class="result-value">${output.airflowPerDiffuser_lpm} l/min</span>
+            </div>`;
+            html += '</div>';
+
+            // Airflow requirements
+            html += '<div class="result-section">';
+            html += '<h3>💨 Celkový průtok vzduchu</h3>';
+            html += `<div class="result-item">
+                <span class="result-label">Celkový průtok</span>
+                <span class="result-value">${output.totalAirflow_lpm} l/min (${formatNumber(output.totalAirflow_m3h)} m³/h)</span>
+            </div>`;
+            html += '</div>';
+
+            // Pressure breakdown
+            html += '<div class="result-section">';
+            html += '<h3>🔧 Požadovaný tlak a rozpad ztrát</h3>';
+            html += `<div class="result-item">
+                <span class="result-label">Celkový požadovaný tlak</span>
+                <span class="result-value">${formatNumber(output.requiredPressure_bar, 2)} bar</span>
+            </div>`;
+            html += `<div class="result-item">
+                <span class="result-label">└─ Tlak vody (hloubka ${input.H_max_m} m)</span>
+                <span class="result-value">${formatNumber(output.pressureBreakdown.depth_bar, 2)} bar</span>
+            </div>`;
+            html += `<div class="result-item">
+                <span class="result-label">└─ Ztráta v kmenové hadici</span>
+                <span class="result-value">${formatNumber(output.pressureBreakdown.mainLine_bar, 3)} bar</span>
+            </div>`;
+            html += `<div class="result-item">
+                <span class="result-label">└─ Ztráta ve větvích</span>
+                <span class="result-value">${formatNumber(output.pressureBreakdown.branches_bar, 3)} bar</span>
+            </div>`;
+            html += `<div class="result-item">
+                <span class="result-label">└─ Protitlak difuzoru</span>
+                <span class="result-value">${formatNumber(output.pressureBreakdown.diffuser_bar, 2)} bar</span>
+            </div>`;
+            html += `<div class="result-item">
+                <span class="result-label">└─ Bezpečnostní rezerva</span>
+                <span class="result-value">${formatNumber(output.pressureBreakdown.reserve_bar, 2)} bar</span>
+            </div>`;
+            html += '</div>';
+
+            // Compressor recommendation
+            html += '<div class="result-section">';
+            html += '<h3>⚙️ Doporučený kompresor</h3>';
+            html += `<div class="result-item">
+                <span class="result-label">Typ kompresoru</span>
+                <span class="result-value">${output.recommendedCompressorType}</span>
+            </div>`;
+            html += `<div class="result-item">
+                <span class="result-label">Počet jednotek</span>
+                <span class="result-value">${output.numCompressors} ks (viz poznámky k redundanci)</span>
+            </div>`;
+            html += `<div class="result-item">
+                <span class="result-label">Instalovaný příkon</span>
+                <span class="result-value">${formatNumber(output.installedPower_kW, 2)} kW</span>
+            </div>`;
+            html += `<div class="result-item">
+                <span class="result-label">Měrný příkon</span>
+                <span class="result-value">${formatNumber(output.specificPower_kW_per_ha, 2)} kW/ha</span>
+            </div>`;
+            html += '</div>';
+
+            // Piping/tubing
+            html += '<div class="result-section">';
+            html += '<h3>🔗 Vedení a hadice</h3>';
+            html += `<div class="result-item">
+                <span class="result-label">Kmenové vedení (průměr)</span>
+                <span class="result-value">${output.mainLineDiameter_mm} mm</span>
+            </div>`;
+            html += `<div class="result-item">
+                <span class="result-label">Délka kmenového vedení</span>
+                <span class="result-value">${output.mainLineLength_m} m</span>
+            </div>`;
+
+            // Branch summary
+            const branchSummary = {};
+            output.branchLines.forEach(b => {
+                const key = `${b.diameter_mm}mm_${b.length_m}m`;
+                branchSummary[key] = (branchSummary[key] || 0) + 1;
+            });
+
+            html += `<div class="result-item">
+                <span class="result-label">Větve k difuzorům</span>
+                <span class="result-value">`;
+            for (const [key, count] of Object.entries(branchSummary)) {
+                const [diam, len] = key.split('_');
+                html += `${count}× ${diam} / ${len}<br>`;
+            }
+            html += `</span></div>`;
+            html += '</div>';
+
+            // Layout description
+            html += '<div class="result-section">';
+            html += '<h3>📍 Rozvržení difuzorů</h3>';
+            html += `<p>${output.layoutDescription}</p>`;
+            html += '</div>';
+
+            // Operating modes
+            html += '<div class="result-section">';
+            html += '<h3>🕐 Provozní režimy</h3>';
+            html += `<div class="result-item">
+                <span class="result-label">Letní režim</span>
+                <span class="result-value">${output.summerOperation.mode} (${output.summerOperation.hoursPerDay} h/den)</span>
+            </div>`;
+            if (output.summerOperation.alternativeNightHours) {
+                html += `<div class="result-item">
+                    <span class="result-label">Alternativní úsporný režim</span>
+                    <span class="result-value">Noční provoz ${output.summerOperation.alternativeNightHours} h/den</span>
+                </div>`;
+            }
+            if (output.winterOperation.useWinterDiffuser) {
+                html += `<div class="result-item">
+                    <span class="result-label">Zimní režim</span>
+                    <span class="result-value">Zvláštní difuzor ${output.winterOperation.depth_m} m, ${output.winterOperation.hoursPerDay} h/den</span>
+                </div>`;
+            }
+            html += '</div>';
+
+            // Startup schedule
+            html += '<div class="result-section">';
+            html += '<h3>🚀 Harmonogram rozjezdu systému</h3>';
+            html += '<table style="width:100%; border-collapse: collapse;">';
+            html += '<tr style="background:#f0f0f0; font-weight:600;"><td style="padding:8px; border:1px solid #ddd;">Den</td><td style="padding:8px; border:1px solid #ddd;">Hodiny provozu</td></tr>';
+            output.startupSchedule.forEach(s => {
+                html += `<tr><td style="padding:8px; border:1px solid #ddd;">${s.day}</td><td style="padding:8px; border:1px solid #ddd;">${formatNumber(s.hoursPerDay, 1)} h/den</td></tr>`;
+            });
+            html += '</table>';
+            html += '</div>';
+
+            // Warnings
+            if (output.warnings.length > 0) {
+                html += '<div class="warnings">';
+                html += '<h4>⚠️ Varování</h4>';
+                html += '<ul>';
+                output.warnings.forEach(w => {
+                    html += `<li>${w}</li>`;
+                });
+                html += '</ul>';
+                html += '</div>';
+            }
+
+            // Notes
+            if (output.notes.length > 0) {
+                html += '<div class="notes">';
+                html += '<h4>ℹ️ Poznámky a doporučení</h4>';
+                html += '<ul>';
+                output.notes.forEach(n => {
+                    html += `<li>${n}</li>`;
+                });
+                html += '</ul>';
+                html += '</div>';
+            }
+
+            container.innerHTML = html;
+            container.classList.add('visible');
+
+            // Render SVG if selected
+            if (input.visualizationType === "TEXT_AND_SVG") {
+                renderSVG(input, output);
+            }
+        }
+
+        /**
+         * Render SVG visualization
+         * @param {object} input - PondInput object
+         * @param {object} output - DesignOutput object
+         */
+        function renderSVG(input, output) {
+            const container = document.getElementById('resultsContainer');
+
+            let svgHTML = '<div id="svgContainer">';
+            svgHTML += '<h3>🗺️ Schematické zobrazení</h3>';
+            svgHTML += '<div class="svg-controls">';
+            svgHTML += '<p style="margin:0; color:#666; font-size:0.9em;">Zjednodušené schéma rozvržení difuzorů (modré body) v nádrži. Měřítko orientační.</p>';
+            svgHTML += '</div>';
+
+            // SVG dimensions
+            const svgWidth = 600;
+            const svgHeight = 400;
+            const margin = 40;
+
+            svgHTML += `<svg width="${svgWidth}" height="${svgHeight}" xmlns="http://www.w3.org/2000/svg">`;
+
+            // Background (optional user image would be rendered here)
+            if (input.backgroundImageData) {
+                svgHTML += `<image href="${input.backgroundImageData}" width="${svgWidth}" height="${svgHeight}" opacity="0.3"/>`;
+            } else {
+                svgHTML += `<rect width="${svgWidth}" height="${svgHeight}" fill="#e8f4f8"/>`;
+            }
+
+            // Draw pond outline based on shape
+            const drawWidth = svgWidth - 2 * margin;
+            const drawHeight = svgHeight - 2 * margin;
+            const centerX = svgWidth / 2;
+            const centerY = svgHeight / 2;
+
+            switch (input.shapeType) {
+                case "CIRCULAR":
+                case "OVAL":
+                    const radiusX = drawWidth / 2;
+                    const radiusY = drawHeight / 2;
+                    svgHTML += `<ellipse cx="${centerX}" cy="${centerY}" rx="${radiusX}" ry="${radiusY}" fill="#b3d9ff" stroke="#0066cc" stroke-width="2"/>`;
+                    break;
+
+                case "ELONGATED":
+                    const rectWidth = drawWidth * 0.8;
+                    const rectHeight = drawHeight * 0.5;
+                    const rectX = centerX - rectWidth / 2;
+                    const rectY = centerY - rectHeight / 2;
+                    svgHTML += `<rect x="${rectX}" y="${rectY}" width="${rectWidth}" height="${rectHeight}" rx="20" fill="#b3d9ff" stroke="#0066cc" stroke-width="2"/>`;
+                    break;
+
+                case "IRREGULAR":
+                    // Draw irregular polygon
+                    const points = [
+                        [margin + 10, margin + 50],
+                        [margin + 150, margin + 20],
+                        [svgWidth - margin - 50, margin + 80],
+                        [svgWidth - margin - 20, centerY],
+                        [svgWidth - margin - 60, svgHeight - margin - 40],
+                        [centerX, svgHeight - margin - 20],
+                        [margin + 40, svgHeight - margin - 60],
+                        [margin + 20, centerY + 20]
+                    ];
+                    const pathData = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0]},${p[1]}`).join(' ') + ' Z';
+                    svgHTML += `<path d="${pathData}" fill="#b3d9ff" stroke="#0066cc" stroke-width="2"/>`;
+                    break;
+            }
+
+            // Mark deepest zone if provided
+            if (input.deepestZoneHint) {
+                const deepX = margin + input.deepestZoneHint.x * drawWidth;
+                const deepY = margin + input.deepestZoneHint.y * drawHeight;
+                svgHTML += `<circle cx="${deepX}" cy="${deepY}" r="8" fill="#004d99" opacity="0.5"/>`;
+                svgHTML += `<text x="${deepX}" y="${deepY - 12}" text-anchor="middle" font-size="10" fill="#004d99">Nejhlubší</text>`;
+            }
+
+            // Place diffusers
+            const diffusers = placeDiffusers(input, output.numDiffusers, margin, drawWidth, drawHeight);
+            diffusers.forEach(d => {
+                svgHTML += `<circle cx="${d.x}" cy="${d.y}" r="5" fill="#0066cc" stroke="white" stroke-width="1.5"/>`;
+            });
+
+            // Draw simplified main line from shore (left edge) to center
+            svgHTML += `<line x1="${margin}" y1="${centerY}" x2="${centerX}" y2="${centerY}" stroke="#666" stroke-width="2" stroke-dasharray="5,5"/>`;
+
+            // Compressor symbol at shore
+            svgHTML += `<rect x="${margin - 15}" y="${centerY - 15}" width="20" height="30" fill="#333" stroke="#000" stroke-width="1"/>`;
+            svgHTML += `<text x="${margin - 5}" y="${centerY + 40}" text-anchor="middle" font-size="10" fill="#333">Kompresor</text>`;
+
+            // Legend
+            svgHTML += `<text x="10" y="20" font-size="12" fill="#333">Legenda:</text>`;
+            svgHTML += `<circle cx="20" cy="35" r="4" fill="#0066cc" stroke="white" stroke-width="1.5"/>`;
+            svgHTML += `<text x="30" y="39" font-size="10" fill="#333">Difuzor (${output.numDiffusers}×)</text>`;
+            svgHTML += `<line x1="15" y1="52" x2="35" y2="52" stroke="#666" stroke-width="2" stroke-dasharray="3,3"/>`;
+            svgHTML += `<text x="40" y="56" font-size="10" fill="#333">Vzduchové vedení</text>`;
+
+            svgHTML += '</svg>';
+            svgHTML += '</div>';
+
+            container.innerHTML += svgHTML;
+        }
+
+        /**
+         * Calculate diffuser positions for SVG
+         * @param {object} input - PondInput object
+         * @param {number} numDiffusers - Number of diffusers
+         * @param {number} margin - SVG margin
+         * @param {number} width - Drawing area width
+         * @param {number} height - Drawing area height
+         * @returns {Array} Array of {x, y} coordinates
+         */
+        function placeDiffusers(input, numDiffusers, margin, width, height) {
+            const positions = [];
+            const centerX = margin + width / 2;
+            const centerY = margin + height / 2;
+
+            if (input.numSections > 1) {
+                // Place in sections
+                const perSection = Math.floor(numDiffusers / input.numSections);
+                for (let section = 0; section < input.numSections; section++) {
+                    const count = section < input.numSections - 1 ? perSection : numDiffusers - positions.length;
+                    for (let i = 0; i < count; i++) {
+                        const angle = (section / input.numSections + i / count / input.numSections) * 2 * Math.PI;
+                        const radius = (width / 2) * (0.4 + Math.random() * 0.4);
+                        positions.push({
+                            x: centerX + radius * Math.cos(angle),
+                            y: centerY + radius * Math.sin(angle)
+                        });
+                    }
+                }
+            } else {
+                // Uniform distribution with slight randomization
+                const gridSize = Math.ceil(Math.sqrt(numDiffusers));
+                for (let i = 0; i < numDiffusers; i++) {
+                    const row = Math.floor(i / gridSize);
+                    const col = i % gridSize;
+                    const x = margin + (col + 0.5) * (width / gridSize) + (Math.random() - 0.5) * 20;
+                    const y = margin + (row + 0.5) * (height / gridSize) + (Math.random() - 0.5) * 20;
+                    positions.push({ x, y });
+                }
+            }
+
+            return positions;
+        }
+
+        // ============================================================================
+        // FORM HANDLING
+        // ============================================================================
+
+        /**
+         * Parse form data into PondInput object
+         * @param {FormData} formData - Form data from submit
+         * @returns {object} PondInput object
+         */
+        function parseFormData(formData) {
+            const input = {
+                surfaceArea_m2: parseFloat(formData.get('surfaceArea')),
+                shapeType: formData.get('shapeType'),
+                numSections: parseInt(formData.get('numSections')),
+                H_max_m: parseFloat(formData.get('maxDepth')),
+                H_avg_m: parseFloat(formData.get('avgDepth')),
+                purpose: formData.get('purpose'),
+                turnoverPerDay: parseFloat(formData.get('turnoverPerDay')),
+                trophicState: formData.get('trophicState'),
+                fishStockIntensity: formData.get('fishStockIntensity'),
+                climateZone: formData.get('climateZone'),
+                operationSeason: formData.get('operationSeason'),
+                powerAtShore: formData.get('powerAtShore') === 'on',
+                maxCompressorDistance_m: parseFloat(formData.get('maxCompressorDistance')),
+                budgetLevel: formData.get('budgetLevel'),
+                preferredCompressorType: formData.get('preferredCompressorType'),
+                userSpecifiedDiffuserFlow_lpm: parseFloat(formData.get('userDiffuserFlow')) || 0,
+                userSpecifiedDiffuserCoverage_ha: parseFloat(formData.get('userDiffuserCoverage')) || 0,
+                branchLengthDefault_m: parseFloat(formData.get('branchLengthDefault')),
+                visualizationType: formData.get('visualizationType'),
+                backgroundImageData: null,
+                deepestZoneHint: null
+            };
+
+            // Handle background image if uploaded
+            const bgImageFile = document.getElementById('backgroundImage').files[0];
+            if (bgImageFile) {
+                // Would convert to data URL, but for simplicity in this demo we skip actual implementation
+                // input.backgroundImageData = await fileToDataURL(bgImageFile);
+            }
+
+            return input;
+        }
+
+        /**
+         * Validate input data
+         * @param {object} input - PondInput object
+         * @returns {string|null} Error message or null if valid
+         */
+        function validateInput(input) {
+            if (input.surfaceArea_m2 <= 0) {
+                return "Plocha hladiny musí být kladné číslo.";
+            }
+            if (input.H_max_m <= 0 || input.H_avg_m <= 0) {
+                return "Hloubky musí být kladná čísla.";
+            }
+            if (input.numSections < 1) {
+                return "Počet sekcí musí být alespoň 1.";
+            }
+            if (input.maxCompressorDistance_m <= 0) {
+                return "Vzdálenost kompresoru musí být kladné číslo.";
+            }
+            if (input.branchLengthDefault_m <= 0) {
+                return "Délka větve musí být kladné číslo.";
+            }
+            return null;
+        }
+
+        // ============================================================================
+        // EVENT HANDLERS
+        // ============================================================================
+
+        document.getElementById('aerationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            clearError();
+
+            const formData = new FormData(this);
+            const input = parseFormData(formData);
+
+            const validationError = validateInput(input);
+            if (validationError) {
+                showError(validationError);
+                return;
+            }
+
+            try {
+                const output = calculateAerationSystem(input);
+                renderResults(output, input);
+            } catch (error) {
+                showError(`Chyba při výpočtu: ${error.message}`);
+                console.error(error);
+            }
+        });
+
+        // ============================================================================
+        // TESTING FRAMEWORK
+        // ============================================================================
+
+        /**
+         * Simple test runner
+         */
+        function runTests() {
+            const testResults = [];
+
+            function assertEqual(actual, expected, testName) {
+                const pass = Math.abs(actual - expected) < 0.01;
+                testResults.push({
+                    name: testName,
+                    pass,
+                    message: pass ? "PASS" : `FAIL: expected ${expected}, got ${actual}`
+                });
+            }
+
+            function assertRange(actual, min, max, testName) {
+                const pass = actual >= min && actual <= max;
+                testResults.push({
+                    name: testName,
+                    pass,
+                    message: pass ? "PASS" : `FAIL: expected ${min}-${max}, got ${actual}`
+                });
+            }
+
+            console.log("🧪 Running tests...\n");
+
+            // Test 1: Very shallow pond
+            const warnings1 = [];
+            const coverage1 = getDiffuserCoverage_ha(0.8, warnings1);
+            assertEqual(coverage1, 0.03, "Very shallow pond coverage");
+            assertEqual(warnings1.length, 1, "Very shallow pond should generate warning");
+
+            // Test 2: Deep pond
+            const warnings2 = [];
+            const coverage2 = getDiffuserCoverage_ha(6.0, warnings2);
+            assertEqual(coverage2, 0.40, "Deep pond coverage");
+
+            // Test 3: Shape factors
+            assertEqual(getShapeFactor("CIRCULAR"), 1.0, "Circular shape factor");
+            assertEqual(getShapeFactor("ELONGATED"), 1.2, "Elongated shape factor");
+            assertEqual(getShapeFactor("IRREGULAR"), 1.3, "Irregular shape factor");
+
+            // Test 4: Diffuser flow with user override
+            const warnings4 = [];
+            const flow4 = chooseDiffuserFlow_lpm(30, warnings4);
+            assertEqual(flow4, 30, "Valid user specified flow");
+            assertEqual(warnings4.length, 0, "Valid flow should not warn");
+
+            // Test 5: Invalid user flow
+            const warnings5 = [];
+            const flow5 = chooseDiffuserFlow_lpm(100, warnings5);
+            assertEqual(flow5, 25, "Invalid flow defaults to 25");
+            assertEqual(warnings5.length, 1, "Invalid flow should warn");
+
+            // Test 6: Main line diameter selection
+            const warnings6 = [];
+            const diam6a = chooseMainLineDiameter_mm(100, 10, warnings6);
+            assertEqual(diam6a, 10, "Short distance uses 10mm");
+            const diam6b = chooseMainLineDiameter_mm(100, 25, warnings6);
+            assertEqual(diam6b, 13, "Medium distance uses 13mm");
+            const diam6c = chooseMainLineDiameter_mm(100, 50, warnings6);
+            assertEqual(diam6c, 19, "Long distance uses 19mm");
+
+            // Test 7: Long distance warning
+            const warnings7 = [];
+            chooseMainLineDiameter_mm(100, 500, warnings7);
+            assertEqual(warnings7.length, 1, "Very long distance should warn");
+
+            // Test 8: Complete system calculation
+            const testInput = {
+                surfaceArea_m2: 10000,
+                shapeType: "CIRCULAR",
+                numSections: 1,
+                H_max_m: 3.0,
+                H_avg_m: 2.0,
+                purpose: "RECREATION",
+                turnoverPerDay: 0,
+                trophicState: "MODERATE",
+                fishStockIntensity: "LOW",
+                climateZone: "TEMPERATE",
+                operationSeason: "SUMMER_ONLY",
+                powerAtShore: true,
+                maxCompressorDistance_m: 50,
+                budgetLevel: "MEDIUM",
+                preferredCompressorType: "ANY",
+                userSpecifiedDiffuserFlow_lpm: 0,
+                userSpecifiedDiffuserCoverage_ha: 0,
+                branchLengthDefault_m: 20,
+                visualizationType: "TEXT_ONLY"
+            };
+
+            const output8 = calculateAerationSystem(testInput);
+            assertRange(output8.numDiffusers, 3, 15, "Number of diffusers in reasonable range");
+            assertRange(output8.totalAirflow_lpm, 60, 400, "Total airflow in reasonable range");
+            assertRange(output8.requiredPressure_bar, 0.3, 1.0, "Required pressure in reasonable range");
+            assertRange(output8.installedPower_kW, 0.2, 2.0, "Installed power in reasonable range");
+
+            // Test 9: Large pond
+            const testInput9 = { ...testInput, surfaceArea_m2: 50000, H_max_m: 5.0 };
+            const output9 = calculateAerationSystem(testInput9);
+            assertRange(output9.numDiffusers, 10, 50, "Large pond has more diffusers");
+
+            // Test 10: Winter operation
+            const testInput10 = { ...testInput, operationSeason: "YEAR_ROUND" };
+            const output10 = calculateAerationSystem(testInput10);
+            assertEqual(output10.winterOperation.useWinterDiffuser, true, "Year-round includes winter diffuser");
+            assertEqual(output10.winterOperation.depth_m, 0.4, "Winter diffuser at 0.4m");
+
+            // Display results
+            const container = document.getElementById('testResults');
+            let html = '<div class="test-results"><h4>Test Results:</h4>';
+
+            let passed = 0;
+            let failed = 0;
+
+            testResults.forEach(result => {
+                const className = result.pass ? 'test-pass' : 'test-fail';
+                html += `<div class="${className}">${result.message} - ${result.name}</div>`;
+                if (result.pass) passed++;
+                else failed++;
+            });
+
+            html += `<div style="margin-top:16px; font-weight:600;">`;
+            html += `Total: ${testResults.length} tests, `;
+            html += `<span class="test-pass">${passed} passed</span>, `;
+            html += `<span class="test-fail">${failed} failed</span>`;
+            html += `</div></div>`;
+
+            container.innerHTML = html;
+
+            console.log(`\n✅ ${passed} tests passed`);
+            console.log(`❌ ${failed} tests failed`);
+            console.log(`📊 Total: ${testResults.length} tests`);
+        }
+
+        // Make runTests globally accessible
+        window.runTests = runTests;
+
+        // ============================================================================
+        // INITIALIZATION
+        // ============================================================================
+
+        console.log("🫧 Aeration System Designer v1.0 initialized");
+        console.log("Run runTests() to execute unit tests");
+    </script>
+</body>
+</html>
